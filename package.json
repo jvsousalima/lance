@@ -1,0 +1,28 @@
+{
+  "name": "lance",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "3D replays of any Roblox game, in the browser",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "demos": "tsx scripts/build-demos.ts",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

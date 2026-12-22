@@ -1,0 +1,11 @@
+{
+  "name": "Lance",
+  "tree": {
+    "$className": "DataModel",
+    "HttpService": { "$properties": { "HttpEnabled": true } },
+    "ServerScriptService": {
+      "ReplayRecorder": { "$path": "src/ReplayRecorder" },
+      "TestPlace": { "$path": "src/TestPlace" }
+    }
+  }
+}

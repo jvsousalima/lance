@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+.data/
+.vercel/
+*.rbxl
+*.rbxl.lock
+sourcemap.json
