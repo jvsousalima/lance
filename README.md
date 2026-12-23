@@ -2,7 +2,7 @@
 
 3D replays of matches from **any Roblox game**, right in the browser. The game records, the site plays it back: rotate the camera, go back in time, follow a player and send a link to an exact moment.
 
-**Live:** https://lance-replay-sigma.vercel.app
+**Live:** https://lance-replay-sigma.vercel.app, in English and in [Brazilian Portuguese](https://lance-replay-sigma.vercel.app/?lang=pt)
 
 ![Football match in 3D, with a score per team and one timeline lane per player](docs/preview.jpg)
 

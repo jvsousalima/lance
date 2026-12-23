@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lance: 3D replays of Roblox matches</title>
+    <title data-pt="Lance: replays 3D de partidas do Roblox">Lance: 3D replays of Roblox matches</title>
     <meta name="description" content="Rewatch matches from any Roblox game in 3D, from any angle." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Lance: 3D replays of Roblox matches" />
@@ -14,49 +14,55 @@
     <meta property="og:image:height" content="628" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#d9d3e6" />
+    <link rel="alternate" hreflang="en" href="https://lance-replay-sigma.vercel.app/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://lance-replay-sigma.vercel.app/?lang=pt" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23271a38'/><path d='M5 3.5v9l7-4.5z' fill='%23f2571a'/></svg>" />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
     <main id="stage">
-      <canvas id="view" aria-label="3D replay. Drag to rotate, scroll to zoom."></canvas>
+      <canvas id="view" aria-label="3D replay. Drag to rotate, scroll to zoom." data-pt-label="Replay 3D. Arraste para girar, role para aproximar."></canvas>
       <div id="labels" aria-hidden="true"></div>
       <header id="about">
         <h1 id="title"></h1>
         <p id="subtitle"></p>
-        <nav id="examples" aria-label="Example matches" hidden></nav>
+        <nav id="examples" aria-label="Example matches" data-pt-label="Partidas de exemplo" hidden></nav>
         <p id="following"></p>
       </header>
       <div id="board">
-        <div id="score" aria-label="Scoreboard"></div>
+        <div id="score" aria-label="Scoreboard" data-pt-label="Placar"></div>
         <p id="stat"></p>
         <p id="ticker" role="status"></p>
       </div>
       <div id="message" hidden></div>
+      <div class="language" role="group" aria-label="Language" data-pt-label="Idioma">
+        <button type="button" value="en" lang="en" aria-pressed="true">English</button>
+        <button type="button" value="pt" lang="pt-BR" aria-pressed="false">PT-BR</button>
+      </div>
     </main>
-    <section id="dock" aria-label="Replay controls" hidden>
+    <section id="dock" aria-label="Replay controls" data-pt-label="Controles do replay" hidden>
       <div id="controls">
         <button id="play" class="play" type="button" aria-label="Play"></button>
         <output id="clock"></output>
-        <button id="prev" type="button">Previous moment</button>
-        <button id="next" type="button">Next moment</button>
-        <label class="speed">Speed
+        <button id="prev" type="button" data-pt="Momento anterior">Previous moment</button>
+        <button id="next" type="button" data-pt="Próximo momento">Next moment</button>
+        <label class="speed"><span data-pt="Velocidade">Speed</span>
           <select id="speed">
-            <option value="0.25">0.25×</option>
-            <option value="0.5">0.5×</option>
+            <option value="0.25" data-pt="0,25×">0.25×</option>
+            <option value="0.5" data-pt="0,5×">0.5×</option>
             <option value="1" selected>1×</option>
             <option value="2">2×</option>
             <option value="4">4×</option>
           </select>
         </label>
         <span class="gap"></span>
-        <button id="trails" type="button" aria-pressed="true">Trails</button>
-        <button id="overview" type="button">Overview</button>
-        <button id="share" type="button">Copy link to this moment</button>
+        <button id="trails" type="button" aria-pressed="true" data-pt="Rastros">Trails</button>
+        <button id="overview" type="button" data-pt="Visão geral">Overview</button>
+        <button id="share" type="button" data-pt="Copiar link deste momento">Copy link to this moment</button>
       </div>
       <div id="tracks">
         <ul id="players"></ul>
-        <div id="timeline" role="slider" tabindex="0" aria-label="Timeline"><canvas></canvas></div>
+        <div id="timeline" role="slider" tabindex="0" aria-label="Timeline" data-pt-label="Linha do tempo"><canvas></canvas></div>
       </div>
     </section>
   </body>

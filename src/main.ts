@@ -1,5 +1,8 @@
 import '@fontsource-variable/archivo/wdth.css';
 import './style.css';
+import { onLanguage } from './switch.js';
+import { language, t } from '../shared/language.js';
+import { inPortuguese } from './examples.js';
 import type { MatchFile } from '../shared/format.js';
 import { Replay } from '../shared/replay.js';
 import { playerColor, readable, teamColor } from './palette.js';
@@ -10,26 +13,31 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 /** When jumping to a moment, start a little earlier to give context. */
 const LEAD_SECONDS = 2.5;
 const TICKER_SECONDS = 3;
-const EXAMPLES: Record<string, string> = { football: 'Football', parkour: 'Parkour', combat: 'Combat' };
+const EXAMPLES: Record<string, string> = { football: t('Football', 'Futebol'), parkour: 'Parkour', combat: t('Combat', 'Combate') };
 const DEFAULT_EXAMPLE = 'football';
 /** How many rows the scoreboard shows in games without teams. */
 const RANKING_ROWS = 3;
 
-const short = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const short = new Intl.NumberFormat(t('en', 'pt-BR'), { notation: 'compact', maximumFractionDigits: 1 });
 const statText = (value: number | string | undefined) =>
   value === undefined ? '–' : typeof value === 'number' ? short.format(value) : value;
 
 class LoadError extends Error {}
 
+/** An address of this site, in the language in use. */
+const page = (search: Record<string, string> = {}) => `/?${new URLSearchParams({ ...search, ...(language() === 'en' ? {} : { lang: language() }) })}`;
+/** Where the replay is, for when the page opens again in the other language. */
+let now: (() => number) | undefined;
+
 async function load(matchId: string | null, example: string): Promise<Replay> {
   const url = matchId ? `/api/matches/${encodeURIComponent(matchId)}` : `/demos/${example}.json`;
   const response = await fetch(url).catch(() => {
-    throw new LoadError('Could not reach the server. Check your connection and reload the page.');
+    throw new LoadError(t('Could not reach the server. Check your connection and reload the page.', 'Não foi possível falar com o servidor. Confira sua conexão e recarregue a página.'));
   });
-  if (response.status === 404) throw new LoadError('This match does not exist or was deleted.');
-  if (!response.ok) throw new LoadError('The server could not open this match. Try again in a moment.');
-  const replay = new Replay((await response.json()) as MatchFile);
-  if (!replay.frames) throw new LoadError('Nothing has been recorded in this match yet. Wait a few seconds and reload.');
+  if (response.status === 404) throw new LoadError(t('This match does not exist or was deleted.', 'Esta partida não existe ou foi apagada.'));
+  if (!response.ok) throw new LoadError(t('The server could not open this match. Try again in a moment.', 'O servidor não conseguiu abrir esta partida. Tente de novo daqui a pouco.'));
+  const replay = new Replay(JSON.parse(await response.text(), !matchId && language() === 'pt' ? inPortuguese : undefined) as MatchFile);
+  if (!replay.frames) throw new LoadError(t('Nothing has been recorded in this match yet. Wait a few seconds and reload.', 'Nada foi gravado nesta partida ainda. Espere alguns segundos e recarregue.'));
   return replay;
 }
 
@@ -44,11 +52,12 @@ function start(replay: Replay, params: URLSearchParams): void {
   document.title = `${header.title} | Lance`;
   $('title').textContent = header.title;
   $('subtitle').textContent = header.simulated
-    ? `Map: ${header.map.name}. Simulated example.`
-    : `Map: ${header.map.name}`;
+    ? t(`Map: ${header.map.name}. Simulated example.`, `Mapa: ${header.map.name}. Exemplo simulado.`)
+    : `${t('Map', 'Mapa')}: ${header.map.name}`;
 
   const asked = Number(params.get('t'));
   let time = Number.isFinite(asked) ? Math.min(Math.max(asked, 0), duration) : 0;
+  now = () => time;
   let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let speed = 1;
 
@@ -96,7 +105,7 @@ function start(replay: Replay, params: URLSearchParams): void {
     if (value && time >= duration) time = 0;
     playing = value;
     $('play').classList.toggle('on', value);
-    $('play').setAttribute('aria-label', value ? 'Pause' : 'Play');
+    $('play').setAttribute('aria-label', value ? t('Pause', 'Pausar') : t('Play', 'Reproduzir'));
   }
   function seek(t: number): void {
     time = Math.min(Math.max(t, 0), duration);
@@ -135,13 +144,13 @@ function start(replay: Replay, params: URLSearchParams): void {
     const url = new URL(location.href);
     url.searchParams.set('t', time.toFixed(1));
     const button = $('share');
-    const label = 'Copy link to this moment';
+    const label = t('Copy link to this moment', 'Copiar link deste momento');
     try {
       await navigator.clipboard.writeText(url.href);
-      button.textContent = 'Link copied';
+      button.textContent = t('Link copied', 'Link copiado');
     } catch {
       history.replaceState(null, '', url);
-      button.textContent = 'Copy it from the address bar';
+      button.textContent = t('Copy it from the address bar', 'Copie da barra de endereço');
     }
     setTimeout(() => (button.textContent = label), 2000);
   };
@@ -192,11 +201,11 @@ function start(replay: Replay, params: URLSearchParams): void {
     const details: string[] = [];
     if (followed !== null && players.has(followed)) {
       const [health, held] = [replay.healthAt(followed, time), replay.heldAt(followed, time)];
-      if (health !== undefined) details.push(`Health: ${health}%`);
-      if (held) details.push(`Holding: ${held}`);
+      if (health !== undefined) details.push(`${t('Health', 'Vida')}: ${health}%`);
+      if (held) details.push(`${t('Holding', 'Segurando')}: ${held}`);
       details.push(...statNames.map((n) => `${n}: ${statText(replay.statAt(followed, n, time))}`));
     }
-    setText($('following'), followed === null ? '' : [`Following ${replay.name(followed)}`, ...details].join('\n'));
+    setText($('following'), followed === null ? '' : [`${t('Following', 'Seguindo')} ${replay.name(followed)}`, ...details].join('\n'));
     const moment = replay.moments.findLast((m) => m.f <= time * header.hz);
     const fresh = moment && time - moment.f / header.hz <= TICKER_SECONDS;
     setText($('ticker'), fresh ? moment.text : '');
@@ -220,6 +229,12 @@ function start(replay: Replay, params: URLSearchParams): void {
   requestAnimationFrame(tick);
 }
 
+onLanguage(() => {
+  const url = new URL(location.href);
+  if (now) url.searchParams.set('t', now().toFixed(1));
+  location.replace(url);
+});
+
 const params = new URLSearchParams(location.search);
 const matchId = params.get('match');
 const asked = params.get('example');
@@ -227,7 +242,7 @@ const example = asked !== null && Object.hasOwn(EXAMPLES, asked) ? asked : DEFAU
 if (!matchId) {
   for (const [id, label] of Object.entries(EXAMPLES)) {
     const link = document.createElement('a');
-    link.href = `/?example=${id}`;
+    link.href = page({ example: id });
     link.textContent = label;
     if (id === example) link.setAttribute('aria-current', 'page');
     $('examples').append(link);
@@ -240,10 +255,10 @@ load(matchId, example).then(
     console.error(error);
     const message = $('message');
     const text = document.createElement('p');
-    text.textContent = error instanceof LoadError ? error.message : 'This match file is damaged.';
+    text.textContent = error instanceof LoadError ? error.message : t('This match file is damaged.', 'O arquivo desta partida está danificado.');
     const link = document.createElement('a');
-    link.href = '/';
-    link.textContent = 'Watch an example match';
+    link.href = page();
+    link.textContent = t('Watch an example match', 'Ver uma partida de exemplo');
     message.append(text, link);
     message.hidden = false;
   },

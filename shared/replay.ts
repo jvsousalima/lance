@@ -12,6 +12,7 @@ import {
   type PlayerInfo,
   type Shape,
 } from './format.js';
+import { t } from './language.js';
 import { fromEuler, mix, type Quat } from './rotation.js';
 
 export interface Sample {
@@ -133,7 +134,7 @@ export class Replay {
     const chunks = [...file.chunks].sort((a, b) => a.seq - b.seq);
     this.header = header;
     this.frames = chunks.reduce((max, c) => Math.max(max, c.f0 + c.n), 0);
-    if (this.frames > MAX_FRAMES) throw new Error('Replay longo demais.');
+    if (this.frames > MAX_FRAMES) throw new Error('The replay is too long.');
     this.duration = Math.max(0, this.frames - 1) / header.hz;
 
     for (const chunk of chunks) {
@@ -180,7 +181,7 @@ export class Replay {
   }
 
   name(id: number): string {
-    return this.players.get(id)?.name ?? this.objects.get(id)?.name ?? 'Someone';
+    return this.players.get(id)?.name ?? this.objects.get(id)?.name ?? t('Someone', 'Alguém');
   }
 
   teamAt(id: number, time: number): number {
@@ -529,17 +530,17 @@ export class Replay {
     if (!kills.length) return;
     const count = new Map([...this.players.keys()].map((id) => [id, { kills: 0, deaths: 0 }]));
     for (const id of count.keys()) {
-      this.logStat(0, id, 'Kills', 0);
-      this.logStat(0, id, 'Deaths', 0);
+      this.logStat(0, id, t('Kills', 'Abates'), 0);
+      this.logStat(0, id, t('Deaths', 'Mortes'), 0);
     }
     for (const e of this.events) {
       if (e.k !== 'death') continue;
       const victim = count.get(e.p);
-      if (victim) this.logStat(e.f, e.p, 'Deaths', ++victim.deaths);
+      if (victim) this.logStat(e.f, e.p, t('Deaths', 'Mortes'), ++victim.deaths);
       const killer = e.by !== null && e.by !== e.p ? count.get(e.by) : undefined;
       const time = e.f / this.header.hz;
       const team = killer ? this.teamAt(e.by!, time) : -1;
-      if (killer && (team < 0 || team !== this.teamAt(e.p, time))) this.logStat(e.f, e.by!, 'Kills', ++killer.kills);
+      if (killer && (team < 0 || team !== this.teamAt(e.p, time))) this.logStat(e.f, e.by!, t('Kills', 'Abates'), ++killer.kills);
     }
   }
 
@@ -560,7 +561,7 @@ export class Replay {
       return {
         f: e.f,
         focus: other ? e.by : e.p,
-        text: other ? `${this.name(e.by!)} took down ${this.name(e.p)}${weapon ? ` with ${weapon}` : ''}` : `${this.name(e.p)} went down`,
+        text: other ? `${this.name(e.by!)} ${t('took down', 'derrubou')} ${this.name(e.p)}${weapon ? ` ${t('with', 'com')} ${weapon}` : ''}` : `${this.name(e.p)} ${t('went down', 'caiu')}`,
         highlight: other && (minorIsNews || !isMinor(e.p)),
       };
     });
